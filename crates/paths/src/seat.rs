@@ -149,7 +149,14 @@ pub enum SeatBinding {
 
 /// Determines how a process is bound to a seat, given `env`.
 pub fn binding(env: &SeatEnv) -> SeatBinding {
-    let Some(name) = env.seat.as_deref() else {
+    // An empty seat name means the same thing as no seat name at all, which is
+    // how `SeatEnv::from_process` reports it.
+    let Some(name) = env
+        .seat
+        .as_deref()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+    else {
         return SeatBinding::Unbound;
     };
 

@@ -24,10 +24,14 @@ if (-not (Get-Command clang -ErrorAction SilentlyContinue)) {
 
 $version = $env:RELEASE_VERSION
 $channel = (Get-Content "$env:ZED_WORKSPACE\crates\zed\RELEASE_CHANNEL").Trim()
-$arch = switch ($env:PROCESSOR_ARCHITECTURE) {
-    "ARM64" { "aarch64" }
-    "AMD64" { "x86_64" }
-    default { $env:PROCESSOR_ARCHITECTURE.ToLower() }
+# The architecture of the binaries, taken from the Rust target the toolchain
+# builds for. PROCESSOR_ARCHITECTURE is not reliable here: an x64 PowerShell
+# on ARM64 Windows reports the emulated architecture.
+$hostTriple = (rustc -vV | Select-String -Pattern '^host: (.+)$').Matches[0].Groups[1].Value
+$arch = switch -Regex ($hostTriple) {
+    "aarch64" { "aarch64" }
+    "x86_64" { "x86_64" }
+    default { ($hostTriple -split "-")[0] }
 }
 $binDir = "$env:ZED_WORKSPACE\target\release"
 $bundleDir = "$env:ZED_WORKSPACE\target\delta-$version-windows-$arch"
