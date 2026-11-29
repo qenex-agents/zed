@@ -46,7 +46,7 @@ cargo build --release --package zed --package cli
 ```
 
 `script/build-delta.ps1` wraps the same build and assembles a distributable
-directory (`target/delta-<version>-windows-x64/`) containing `delta.exe` and the
+directory (`target/delta-<version>-windows-<arch>/`) containing `delta.exe` and the
 CLI under `bin/delta.exe`.
 
 ### QENEX seat binding
